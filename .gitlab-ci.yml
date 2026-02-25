@@ -1,0 +1,71 @@
+stages:
+  - build
+  - deploy
+
+variables:
+  REACT_APP_DOCKER_IMAGE: ${REACT_APP_DOCKER_IMAGE}
+  REACT_APP_PIPELINE_NUMBER: ${REACT_APP_PIPELINE_NUMBER}
+  NODE_ENV: ${NODE_ENV}
+  VITE_WS_URL: ${VITE_WS_URL}
+  VITE_API_URL: ${VITE_API_URL}
+  VITE_BASE_URL: ${VITE_BASE_URL}
+
+image: docker:27.0.3
+
+services:
+  - name: docker:27.0.3-dind
+    alias: docker
+
+build:
+  stage: build
+  image: alpine:latest
+  before_script:
+    - apk update
+    - apk add --no-cache docker
+  script:
+    - echo "VITE_WS_URL=$VITE_WS_URL" >> .env
+    - echo "VITE_API_URL=$VITE_API_URL" >> .env
+    - echo "VITE_BASE_URL=$VITE_BASE_URL" >> .env
+    - echo "NODE_ENV=$NODE_ENV" >> .env
+    - echo $GITLAB_ACCESS_TOKEN | docker login $GITLAB_REGISTRY --username gitlab-ci-token --password-stdin
+    - docker build --file Dockerfile -t $GITLAB_REGISTRY/$REACT_APP_DOCKER_IMAGE:$REACT_APP_PIPELINE_NUMBER .
+    - docker tag $GITLAB_REGISTRY/$REACT_APP_DOCKER_IMAGE:$REACT_APP_PIPELINE_NUMBER $GITLAB_REGISTRY/$REACT_APP_DOCKER_IMAGE:$REACT_APP_PIPELINE_NUMBER
+    - docker push $GITLAB_REGISTRY/$REACT_APP_DOCKER_IMAGE:$REACT_APP_PIPELINE_NUMBER
+  after_script:
+    - rm -rf /usr/local/share/.cache
+    - rm -rf /tmp/*                   
+  tags:
+    - ybds-fe
+
+deploy:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk update
+    - apk add --no-cache openssh-client
+  script:
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIV_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -p $SSH_PORT $SSH_HOST >> ~/.ssh/known_hosts
+    - >
+      ssh -i ~/.ssh/id_rsa -p $SSH_PORT -T -o StrictHostKeyChecking=no $SSH_USER@$SSH_HOST "
+      cd /var/$SSH_DEPLOY_DIR &&
+      echo $GITLAB_ACCESS_TOKEN | docker login $GITLAB_REGISTRY --username gitlab-ci-token --password-stdin &&
+
+      export GITLAB_REGISTRY=$GITLAB_REGISTRY &&
+      export REACT_APP_DOCKER_IMAGE=$REACT_APP_DOCKER_IMAGE &&
+      export REACT_APP_PIPELINE_NUMBER=$REACT_APP_PIPELINE_NUMBER &&
+      export NODE_ENV=$NODE_ENV &&
+      export VITE_WS_URL=$VITE_WS_URL &&
+      export VITE_API_URL=$VITE_API_URL &&
+      export VITE_BASE_URL=$VITE_BASE_URL &&
+
+      docker-compose -f docker-compose.ybds-fe.prod.yml pull && 
+      docker-compose -f docker-compose.ybds-fe.prod.yml up -d --force-recreate &&
+      echo 'react-app container started version ${REACT_APP_PIPELINE_NUMBER}' "
+  environment:
+    name: staging
+  tags:
+    - ybds-fe
+

@@ -1,0 +1,523 @@
+import React, { createContext, useState, useEffect, ReactNode } from 'react';
+
+export type Language = 'en' | 'vi';
+
+export interface LanguageContextType {
+  language: Language;
+  setLanguage: (language: Language) => void;
+  t: (key: string) => string;
+}
+
+const defaultLanguageContext: LanguageContextType = {
+  language: 'en',
+  setLanguage: () => {},
+  t: (key: string) => key,
+};
+
+export const LanguageContext = createContext<LanguageContextType>(defaultLanguageContext);
+
+// Translations
+const translations: Record<Language, Record<string, string>> = {
+  en: {
+    // Common
+    save: 'Save',
+    cancel: 'Cancel',
+    delete: 'Delete',
+    edit: 'Edit',
+    add: 'Add',
+    search: 'Search',
+    filter: 'Filter',
+    actions: 'Actions',
+    status: 'Status',
+    submit: 'Submit',
+    back: 'Back',
+    next: 'Next',
+    previous: 'Previous',
+    loading: 'Loading...',
+    noData: 'No data available',
+    view: 'View',
+    close: 'Close',
+    created: 'Created',
+    updated: 'Updated',
+    success: 'Success',
+    
+    // Theme
+    lightMode: 'Light Mode',
+    darkMode: 'Dark Mode',
+    
+    // Dashboard
+    dashboard: 'Dashboard',
+    totalSales: 'Total Sales',
+    totalOrders: 'Total Orders',
+    totalProducts: 'Total Products',
+    lowStockProducts: 'Low Stock Products',
+    recentOrders: 'Recent Orders',
+    salesOverview: 'Sales Overview',
+    topSellingProducts: 'Top Selling Products',
+    
+    // Products
+    products: 'Products',
+    productName: 'Product Name',
+    productSKU: 'SKU',
+    productPrice: 'Price',
+    productStock: 'Stock',
+    productCategory: 'Category',
+    addProduct: 'Add Product',
+    editProduct: 'Edit Product',
+    deleteProduct: 'Delete Product',
+    productDetails: 'Product Details',
+    allCategories: 'All Categories',
+    inStock: 'In Stock',
+    stock: 'Stock',
+    lowStock: 'Low Stock',
+    manageInventory: 'Manage Inventory',
+    managePrices: 'Manage Prices',
+    gridView: 'Grid View',
+    listView: 'List View',
+    searchInventory: 'Search inventory',
+    selectInventory: 'Select Inventory',
+    refresh: 'Refresh',
+    running: 'Running',
+    basketball: 'Basketball',
+    casual: 'Casual',
+    training: 'Training',
+    errorLoadingProducts: 'Error loading products',
+    noProductsFound: 'No products found',
+    tryChangingFilters: 'Try changing your search or filter criteria',
+    addYourFirstProduct: 'Add your first product to get started',
+    
+    // Product Detail
+    inventory: 'Inventory',
+    prices: 'Prices',
+    images: 'Images',
+    size: 'Size',
+    color: 'Color',
+    quantity: 'Quantity',
+    location: 'Location',
+    price: 'Price',
+    currency: 'Currency',
+    startDate: 'Start Date',
+    endDate: 'End Date',
+    addInventory: 'Add Inventory',
+    addMultipleInventory: 'Add Multiple Inventory',
+    addRow: 'Add Row',
+    addPrice: 'Add Price',
+    addMultiplePrices: 'Add Multiple Prices',
+    addImage: 'Add Image',
+    primaryImage: 'Primary Image',
+    setAsPrimary: 'Set as Primary',
+    noInventory: 'No inventory records found',
+    noPrices: 'No price records found',
+    
+    // Orders
+    orders: 'Orders',
+    orderId: 'Order ID',
+    orderDate: 'Date',
+    orderStatus: 'Status',
+    orderTotal: 'Total',
+    orderItems: 'Items',
+    orderCustomer: 'Customer',
+    orderNotes: 'Notes',
+    noItemsInOrder: 'No items in this order',
+    name: 'Name',
+    phone: 'Phone',
+    date: 'Date',
+    total: 'Total',
+    addOrder: 'Add Order',
+    editOrder: 'Edit Order',
+    deleteOrder: 'Delete Order',
+    orderDetails: 'Order Details',
+    pending: 'Pending',
+    confirmed: 'Confirmed',
+    shipped: 'Shipped',
+    delivered: 'Delivered',
+    cancelled: 'Cancelled',
+    pendingConfirmation: 'Pending Confirmation',
+    shipmentRequested: 'Shipment Requested',
+    packed: 'Packed',
+    returnProcessing: 'Return Processing',
+    returned: 'Returned',
+    canceled: 'Cancelled',
+    carrierWillBeSet: 'Carrier will be set as GHN when you save the order',
+    carrierSetToGHN: 'Carrier has been set to GHN Express',
+    shipmentCreatedWithGHN: 'A new shipment has been created with GHN Express as carrier',
+    carrierLockedForShippedOrders: 'Carrier cannot be changed for shipped orders',
+    shippingAddress: 'Shipping Address',
+    customerName: 'Customer Name',
+    customerEmail: 'Customer Email',
+    customerInformation: 'Customer Information',
+    paymentMethod: 'Payment Method',
+    address: 'Detailed Address',
+    addressPlaceholder: 'Enter additional address details or notes',
+    ward: 'Ward',
+    district: 'District',
+    city: 'City',
+    country: 'Country',
+    subtotal: 'Subtotal',
+    discount: 'Discount',
+    discountReason: 'Discount Reason',
+    shipping: 'Shipping',
+    createdBy: 'Created By',
+    trackingNumber: 'Tracking Number',
+    carrier: 'Carrier',
+    orderStatusAndPayment: 'Order Status & Payment',
+    shipmentInformation: 'Shipment Information',
+    
+    // Users
+    users: 'Users',
+    userName: 'Name',
+    userEmail: 'Email',
+    userRole: 'Role',
+    userStatus: 'Status',
+    addUser: 'Add User',
+    editUser: 'Edit User',
+    deleteUser: 'Delete User',
+    userDetails: 'User Details',
+    admin: 'Admin',
+    agent: 'Agent',
+    user: 'User',
+    staff: 'Staff',
+    active: 'Active',
+    inactive: 'Inactive',
+    deactivate: 'Deactivate',
+    activate: 'Activate',
+    allRoles: 'All Roles',
+    allStatuses: 'All Statuses',
+    rowsPerPage: 'Rows per page',
+    of: 'of',
+    
+    // Auth
+    login: 'Login',
+    signIn: 'Sign In',
+    signingIn: 'Signing In...',
+    register: 'Register',
+    signUp: 'Sign Up',
+    signingUp: 'Signing Up...',
+    logout: 'Logout',
+    logoutConfirmation: 'Logout Confirmation',
+    logoutConfirmationMessage: 'Are you sure you want to logout?',
+    username: 'Username',
+    usernameOrEmail: 'Username or Email',
+    password: 'Password',
+    confirmPassword: 'Confirm Password',
+    emailAddress: 'Email Address',
+    phoneNumber: 'Phone Number',
+    createAccount: 'Create Account',
+    dontHaveAccount: "Don't have an account? Sign Up",
+    alreadyHaveAccount: "Already have an account? Sign In",
+    
+    // Validation
+    required: 'Required',
+    usernameRequired: 'Username is required',
+    passwordRequired: 'Password is required',
+    emailRequired: 'Email is required',
+    phoneRequired: 'Phone is required',
+    confirmPasswordRequired: 'Confirm password is required',
+    invalidEmail: 'Invalid email address',
+    emailOrPhoneRequired: 'Please provide either an email address OR a phone number',
+    passwordMinLength: 'Password must be at least 8 characters',
+    passwordsMustMatch: 'Passwords must match',
+    
+    // Messages
+    loginFailed: 'Login failed',
+    loginError: 'An error occurred during login. Please try again.',
+    registrationFailed: 'Registration failed',
+    registrationError: 'An error occurred during registration. Please try again.',
+    registrationSuccessful: 'Registration successful. Please login.',
+    invalidCredentials: 'Invalid credentials',
+    confirmDelete: 'Confirm Delete',
+    deleteProductConfirmation: 'Are you sure you want to delete this product? This action cannot be undone.',
+    
+    // Notifications
+    newOrder: 'New Order',
+    newUser: 'New User',
+    paymentReceived: 'Payment Received',
+    notifications: 'Notifications',
+    markAllAsRead: 'Mark all as read',
+    unreadOnly: 'Unread only',
+    noNotifications: 'No notifications',
+    showAllNotifications: 'Show all notifications',
+    
+    // App
+    shoesBusinessManagement: 'Yeu Bong Da Shop Management',
+    
+    // New translations
+    or: 'OR',
+    emailNotRequired: 'Email not required when phone is provided',
+    phoneNotRequired: 'Phone not required when email is provided',
+    prov: 'Provisional',
+    other: 'Other',
+    GHN: 'GHN Express',
+    GHTK: 'GHTK Express',
+    KHAC: 'Other',
+  },
+  vi: {
+    // Common
+    save: 'Lưu',
+    cancel: 'Hủy',
+    delete: 'Xóa',
+    edit: 'Sửa',
+    add: 'Thêm',
+    search: 'Tìm kiếm',
+    filter: 'Lọc',
+    actions: 'Hành động',
+    status: 'Trạng thái',
+    submit: 'Gửi',
+    back: 'Quay lại',
+    next: 'Tiếp theo',
+    previous: 'Trước đó',
+    loading: 'Đang tải...',
+    noData: 'Không có dữ liệu',
+    view: 'Xem',
+    close: 'Đóng',
+    created: 'Ngày tạo',
+    updated: 'Cập nhật',
+    success: 'Thành công',
+    
+    // Theme
+    lightMode: 'Chế độ sáng',
+    darkMode: 'Chế độ tối',
+    
+    // Dashboard
+    dashboard: 'Bảng điều khiển',
+    totalSales: 'Tổng doanh số',
+    totalOrders: 'Tổng đơn hàng',
+    totalProducts: 'Tổng sản phẩm',
+    lowStockProducts: 'Sản phẩm sắp hết',
+    recentOrders: 'Đơn hàng gần đây',
+    salesOverview: 'Tổng quan doanh số',
+    topSellingProducts: 'Sản phẩm bán chạy',
+    
+    // Products
+    products: 'Sản phẩm',
+    productName: 'Tên sản phẩm',
+    productSKU: 'Mã SKU',
+    productPrice: 'Giá',
+    productStock: 'Tồn kho',
+    productCategory: 'Danh mục',
+    addProduct: 'Thêm sản phẩm',
+    editProduct: 'Sửa sản phẩm',
+    deleteProduct: 'Xóa sản phẩm',
+    productDetails: 'Chi tiết sản phẩm',
+    allCategories: 'Tất cả danh mục',
+    inStock: 'Còn hàng',
+    stock: 'Tồn kho',
+    lowStock: 'Sắp hết hàng',
+    manageInventory: 'Quản lý kho',
+    managePrices: 'Quản lý giá',
+    gridView: 'Xem dạng lưới',
+    listView: 'Xem dạng danh sách',
+    searchInventory: 'Tìm kiếm kho hàng',
+    selectInventory: 'Chọn kho hàng',
+    refresh: 'Làm mới',
+    running: 'Chạy bộ',
+    basketball: 'Bóng rổ',
+    casual: 'Thường ngày',
+    training: 'Tập luyện',
+    errorLoadingProducts: 'Lỗi tải sản phẩm',
+    noProductsFound: 'Không tìm thấy sản phẩm',
+    tryChangingFilters: 'Thử thay đổi tiêu chí tìm kiếm hoặc bộ lọc',
+    addYourFirstProduct: 'Thêm sản phẩm đầu tiên của bạn để bắt đầu',
+    
+    // Product Detail
+    inventory: 'Kho hàng',
+    prices: 'Giá',
+    images: 'Hình ảnh',
+    size: 'Kích cỡ',
+    color: 'Màu sắc',
+    quantity: 'Số lượng',
+    location: 'Vị trí',
+    price: 'Giá',
+    currency: 'Tiền tệ',
+    startDate: 'Ngày bắt đầu',
+    endDate: 'Ngày kết thúc',
+    addInventory: 'Thêm kho hàng',
+    addMultipleInventory: 'Thêm nhiều kho hàng',
+    addRow: 'Thêm dòng',
+    addPrice: 'Thêm giá',
+    addMultiplePrices: 'Thêm nhiều giá',
+    addImage: 'Thêm hình ảnh',
+    primaryImage: 'Hình ảnh chính',
+    setAsPrimary: 'Đặt làm chính',
+    noInventory: 'Không tìm thấy bản ghi kho hàng',
+    noPrices: 'Không tìm thấy bản ghi giá',
+    
+    // Orders
+    orders: 'Đơn hàng',
+    orderId: 'Mã đơn hàng',
+    orderDate: 'Ngày',
+    orderStatus: 'Trạng thái',
+    orderTotal: 'Tổng tiền',
+    orderItems: 'Sản phẩm',
+    orderCustomer: 'Khách hàng',
+    orderNotes: 'Ghi chú',
+    noItemsInOrder: 'Không có sản phẩm trong đơn hàng này',
+    name: 'Tên',
+    phone: 'Điện thoại',
+    date: 'Ngày',
+    total: 'Tổng cộng',
+    addOrder: 'Thêm đơn hàng',
+    editOrder: 'Sửa đơn hàng',
+    deleteOrder: 'Xóa đơn hàng',
+    orderDetails: 'Chi tiết đơn hàng',
+    pending: 'Chờ xác nhận',
+    confirmed: 'Đã xác nhận',
+    shipped: 'Đã giao hàng',
+    delivered: 'Đã nhận hàng',
+    cancelled: 'Đã hủy',
+    pendingConfirmation: 'Chờ xác nhận',
+    shipmentRequested: 'Yêu cầu vận chuyển',
+    packed: 'Đã đóng gói',
+    returnProcessing: 'Đang xử lý trả hàng',
+    returned: 'Đã trả hàng',
+    canceled: 'Đã hủy',
+    carrierWillBeSet: 'Đơn vị vận chuyển sẽ được đặt là GHN khi bạn lưu đơn hàng',
+    carrierSetToGHN: 'Đơn vị vận chuyển đã được đặt thành GHN Express',
+    shipmentCreatedWithGHN: 'Một vận đơn mới đã được tạo với đơn vị vận chuyển GHN Express',
+    carrierLockedForShippedOrders: 'Không thể thay đổi đơn vị vận chuyển cho đơn hàng đã gửi',
+    shippingAddress: 'Địa chỉ giao hàng',
+    customerName: 'Tên khách hàng',
+    customerEmail: 'Email khách hàng',
+    customerInformation: 'Thông tin khách hàng',
+    paymentMethod: 'Phương thức thanh toán',
+    address: 'Địa chỉ chi tiết',
+    addressPlaceholder: 'Nhập thông tin địa chỉ chi tiết hoặc ghi chú',
+    ward: 'Phường/Xã',
+    district: 'Quận/Huyện',
+    city: 'Thành phố',
+    country: 'Quốc gia',
+    subtotal: 'Tạm tính',
+    discount: 'Giảm giá',
+    discountReason: 'Lý do giảm giá',
+    shipping: 'Vận chuyển',
+    createdBy: 'Người tạo',
+    trackingNumber: 'Mã vận đơn',
+    carrier: 'Đơn vị vận chuyển',
+    orderStatusAndPayment: 'Trạng thái & Thanh toán',
+    shipmentInformation: 'Thông tin vận chuyển',
+    
+    // Users
+    users: 'Người dùng',
+    userName: 'Tên',
+    userEmail: 'Email',
+    userRole: 'Vai trò',
+    userStatus: 'Trạng thái',
+    addUser: 'Thêm người dùng',
+    editUser: 'Sửa người dùng',
+    deleteUser: 'Xóa người dùng',
+    userDetails: 'Chi tiết người dùng',
+    admin: 'Quản trị viên',
+    agent: 'Đại lý',
+    user: 'Người dùng',
+    staff: 'Nhân viên',
+    active: 'Hoạt động',
+    inactive: 'Không hoạt động',
+    deactivate: 'Vô hiệu hóa',
+    activate: 'Kích hoạt',
+    allRoles: 'Tất cả vai trò',
+    allStatuses: 'Tất cả trạng thái',
+    rowsPerPage: 'Số hàng mỗi trang',
+    of: 'của',
+    
+    // Auth
+    login: 'Đăng nhập',
+    signIn: 'Đăng nhập',
+    signingIn: 'Đang đăng nhập...',
+    register: 'Đăng ký',
+    signUp: 'Đăng ký',
+    signingUp: 'Đang đăng ký...',
+    logout: 'Đăng xuất',
+    logoutConfirmation: 'Xác nhận đăng xuất',
+    logoutConfirmationMessage: 'Bạn có chắc chắn muốn đăng xuất?',
+    username: 'Tên đăng nhập',
+    usernameOrEmail: 'Tên đăng nhập hoặc Email',
+    password: 'Mật khẩu',
+    confirmPassword: 'Xác nhận mật khẩu',
+    emailAddress: 'Địa chỉ Email',
+    phoneNumber: 'Số điện thoại',
+    createAccount: 'Tạo tài khoản',
+    dontHaveAccount: "Chưa có tài khoản? Đăng ký",
+    alreadyHaveAccount: "Đã có tài khoản? Đăng nhập",
+    
+    // Validation
+    required: 'Bắt buộc',
+    usernameRequired: 'Tên đăng nhập là bắt buộc',
+    passwordRequired: 'Mật khẩu là bắt buộc',
+    emailRequired: 'Email là bắt buộc',
+    phoneRequired: 'Số điện thoại là bắt buộc',
+    confirmPasswordRequired: 'Xác nhận mật khẩu là bắt buộc',
+    invalidEmail: 'Địa chỉ email không hợp lệ',
+    emailOrPhoneRequired: 'Vui lòng cung cấp địa chỉ email HOẶC số điện thoại',
+    passwordMinLength: 'Mật khẩu phải có ít nhất 8 ký tự',
+    passwordsMustMatch: 'Mật khẩu không khớp',
+    
+    // Messages
+    loginFailed: 'Đăng nhập thất bại',
+    loginError: 'Đã xảy ra lỗi khi đăng nhập. Vui lòng thử lại.',
+    registrationFailed: 'Đăng ký thất bại',
+    registrationError: 'Đã xảy ra lỗi khi đăng ký. Vui lòng thử lại.',
+    registrationSuccessful: 'Đăng ký thành công. Vui lòng đăng nhập.',
+    invalidCredentials: 'Thông tin đăng nhập không hợp lệ',
+    confirmDelete: 'Xác nhận xóa',
+    deleteProductConfirmation: 'Bạn có chắc chắn muốn xóa sản phẩm này? Hành động này không thể hoàn tác.',
+    
+    // Notifications
+    newOrder: 'Đơn hàng mới',
+    newUser: 'Người dùng mới',
+    paymentReceived: 'Đã nhận thanh toán',
+    notifications: 'Thông báo',
+    markAllAsRead: 'Đánh dấu tất cả là đã đọc',
+    unreadOnly: 'Chỉ chưa đọc',
+    noNotifications: 'Không có thông báo',
+    showAllNotifications: 'Xem tất cả thông báo',
+    
+    // App
+    shoesBusinessManagement: 'Quản lý kinh doanh giày',
+    
+    // New translations
+    or: 'HOẶC',
+    emailNotRequired: 'Không cần email khi đã cung cấp số điện thoại',
+    phoneNotRequired: 'Không cần số điện thoại khi đã cung cấp email',
+    prov: 'Tạm tính',
+    other: 'Khác',
+    GHN: 'GHN Express',
+    GHTK: 'GHTK Express',
+    KHAC: 'Khác',
+  },
+};
+
+interface LanguageProviderProps {
+  children: ReactNode;
+}
+
+export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) => {
+  const [language, setLanguageState] = useState<Language>(() => {
+    const savedLanguage = localStorage.getItem('language');
+    return (savedLanguage as Language) || 'en';
+  });
+
+  useEffect(() => {
+    localStorage.setItem('language', language);
+    document.documentElement.lang = language;
+  }, [language]);
+
+  const setLanguage = (newLanguage: Language) => {
+    setLanguageState(newLanguage);
+  };
+
+  const t = (key: string): string => {
+    return translations[language][key] || key;
+  };
+
+  const contextValue: LanguageContextType = {
+    language,
+    setLanguage,
+    t,
+  };
+
+  return (
+    <LanguageContext.Provider value={contextValue}>
+      {children}
+    </LanguageContext.Provider>
+  );
+}; 

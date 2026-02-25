@@ -1,0 +1,25 @@
+services:
+  fe-ybds:
+    container_name: fe-ybds
+    image: ${GITLAB_REGISTRY}/${REACT_APP_DOCKER_IMAGE}:${REACT_APP_PIPELINE_NUMBER}
+    expose:
+      - "5000"
+    environment:
+      - NODE_ENV=${NODE_ENV:-production}
+      - VITE_API_URL=${VITE_API_URL:-http://localhost:3000/api}
+      - VITE_WS_URL=${VITE_WS_URL:-ws://localhost:3000/api/ws}
+      - VITE_BASE_URL=${VITE_BASE_URL:-http://localhost:3000}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5000 || exit 1"]
+      interval: 30s
+      timeout: 20s
+      retries: 5
+    networks:
+      - product
+
+networks:
+  product:
+    name: product
+    external: true 
+    
